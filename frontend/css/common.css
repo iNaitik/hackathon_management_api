@@ -162,9 +162,57 @@ a {
     background: #fbfcfd;
 }
 
+.logout-button {
+    border: 0;
+    cursor: pointer;
+    background: transparent;
+    font: inherit;
+}
+
+.logout-button:hover {
+    background: #f2f4f7;
+}
+
+.form-status {
+    min-height: 24px;
+    margin: 12px 0 0;
+    font-size: 14px;
+}
+
+.form-status.error {
+    color: #b42318;
+}
+
+.form-status.success {
+    color: #087a55;
+}
+
 @media (max-width: 850px) {
+    .navbar {
+        height: auto;
+        min-height: 76px;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 10px 0;
+    }
+
     .nav-links {
-        display: none;
+        display: flex;
+        order: 3;
+        flex: 0 0 100%;
+        gap: 18px;
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 6px 0 2px;
+        white-space: nowrap;
+    }
+
+    .nav-links li {
+        flex: 0 0 auto;
+    }
+
+    .nav-buttons {
+        margin-left: auto;
     }
 
     .hero {
@@ -184,15 +232,24 @@ a {
         width: calc(100% - 32px);
     }
 
-    .header,
     .navbar {
-        height: 68px;
+        min-height: 68px;
+        padding: 8px 0;
     }
 
-    .login-button {
-        display: none;
+    .nav-links {
+        gap: 14px;
     }
 
+    .nav-links a {
+        font-size: 13px;
+    }
+
+    .nav-buttons {
+        gap: 4px;
+    }
+
+    .login-button,
     .register-button {
         min-height: 38px;
         padding: 0 12px;
@@ -215,8 +272,8 @@ a {
         flex-direction: column;
     }
 
-    .primary-button,
-    .secondary-button {
+    .hero-actions .primary-button,
+    .hero-actions .secondary-button {
         width: 100%;
     }
 }

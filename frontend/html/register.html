@@ -10,7 +10,7 @@
 <body class="register-page">
     <header class="header">
         <nav class="navbar" aria-label="Main navigation">
-            <a class="brand" href="/">HMA</a>
+            <a class="brand" href="./index.html">HMA</a>
             <div class="nav-buttons">
                 <a href="./login.html" class="login-button">Login</a>
             </div>
@@ -23,14 +23,39 @@
                 <h1>Create your account</h1>
                 <p>Sign up to manage hackathons, form teams, and track submissions with ease.</p>
                 <form id="registerForm" class="register-form">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required>
+                    <fieldset class="role-selector">
+                        <legend>Register as</legend>
+                        <label class="role-option">
+                            <input type="radio" name="role" value="participant" checked required>
+                            <span class="role-option-card">
+                                <span class="role-title">Participant</span>
+                                <span class="role-description">Join hackathons and teams</span>
+                            </span>
+                        </label>
+                        <label class="role-option">
+                            <input type="radio" name="role" value="organizer" required>
+                            <span class="role-option-card">
+                                <span class="role-title">Organizer</span>
+                                <span class="role-description">Create and manage hackathons</span>
+                            </span>
+                        </label>
+                    </fieldset>
 
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required>
+                    <div class="register-fields">
+                        <h2>Your details</h2>
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" minlength="2" maxlength="100" required>
 
-                    <button type="submit" class="primary-button">Register</button>
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" required>
+
+                        <button type="submit" class="primary-button">Register</button>
+                    </div>
                 </form>
+                <p id="registrationStatus" class="form-status" role="alert"></p>
             </div>
             <div class="register-illustration" aria-hidden="true">
                 <img src="../assets/hma_hackathon_illustration.png" alt="">

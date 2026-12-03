@@ -1,4 +1,7 @@
+from datetime import date, timedelta
+
 from conftest import login
+from app import utils
 
 
 def test_register_returns_user_without_password(client):
@@ -20,6 +23,34 @@ def test_login_rejects_invalid_password(client, user):
 
     assert response.status_code == 403
     assert response.json() == {"detail": "Invalid Credentials"}
+
+
+def test_login_returns_user_role(client, monkeypatch):
+    monkeypatch.setattr(utils, "hash_password", lambda password: f"hashed:{password}")
+    monkeypatch.setattr(
+        utils,
+        "verify",
+        lambda plain_password, hashed_password: hashed_password == f"hashed:{plain_password}",
+    )
+
+    registration = client.post(
+        "/register",
+        json={
+            "name": "Rahul",
+            "email": "rahul@example.com",
+            "password": "password123",
+            "role": "organizer",
+        },
+    )
+    assert registration.status_code == 200
+
+    response = client.post(
+        "/login",
+        data={"username": "rahul@example.com", "password": "password123"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["role"] == "organizer"
 
 
 def test_register_rejects_duplicate_email(client, user):
@@ -138,6 +169,95 @@ def test_submission_rejects_nonmember(client, user):
 
     assert response.status_code == 400
     assert response.json()["detail"] == "You are not member of a team"
+
+
+def test_submission_requires_full_team(client, monkeypatch):
+    today = date.today()
+    registration_deadline = today + timedelta(days=1)
+    start_date = today + timedelta(days=2)
+    end_date = start_date + timedelta(days=1)
+
+    organizer_email = "team-size-organizer@example.com"
+    client.post(
+        "/register",
+        json={
+            "name": "Team Size Organizer",
+            "email": organizer_email,
+            "password": "password123",
+            "role": "organizer",
+        },
+    )
+    organizer_headers = login(client, organizer_email)
+    hackathon = client.post(
+        "/hackathons",
+        headers=organizer_headers,
+        json={
+            "title": "Minimum Team Event",
+            "description": "Require full teams to submit",
+            "location": "Online",
+            "team_size": 2,
+            "registration_deadline": registration_deadline.isoformat(),
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+        },
+    ).json()
+
+    first_email = "team-size-first@example.com"
+    second_email = "team-size-second@example.com"
+    first_headers = None
+    second_headers = None
+    for email in (first_email, second_email):
+        client.post(
+            "/register",
+            json={"name": "Team Member", "email": email, "password": "password123"},
+        )
+        headers = login(client, email)
+        client.post(
+            f"/hackathons/{hackathon['id']}/register",
+            headers=headers,
+        )
+        if email == first_email:
+            first_headers = headers
+        else:
+            second_headers = headers
+
+    team = client.post(
+        "/teams",
+        headers=first_headers,
+        json={"name": "Incomplete Team", "hackathon_id": hackathon["id"]},
+    ).json()
+
+    class ActiveSubmissionDate(date):
+        @classmethod
+        def today(cls):
+            return start_date
+
+    monkeypatch.setattr("app.routes.submisions.date", ActiveSubmissionDate)
+    payload = {"project_name": "Team Project", "demo_link": "https://example.com"}
+    incomplete_response = client.post(
+        f"/teams/{team['id']}/submit",
+        headers=first_headers,
+        json=payload,
+    )
+
+    assert incomplete_response.status_code == 400
+    assert incomplete_response.json()["detail"] == (
+        "Team must have at least 2 members to submit a project"
+    )
+
+    join_response = client.post(
+        f"/teams/{team['id']}/join",
+        headers=second_headers,
+    )
+    assert join_response.status_code == 200
+    complete_response = client.post(
+        f"/teams/{team['id']}/submit",
+        headers=first_headers,
+        json=payload,
+    )
+
+    assert complete_response.status_code == 201
+    assert complete_response.json()["project_name"] == "Team Project"
 
 
 def test_team_member_can_submit_once(client, user):

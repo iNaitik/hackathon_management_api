@@ -15,7 +15,7 @@
             <ul class="nav-links">
                 <li><a href="./index.html">Home</a></li>
                 <li><a class="active" href="./hackathon.html">Hackathons</a></li>
-                <li><a href="./team.html">Teams</a></li>
+                <li><a data-dashboard-link href="./login.html">My Hackathons</a></li>
                 <li><a href="./leaderboard.html">Leaderboard</a></li>
             </ul>
             <div class="nav-buttons">
@@ -41,7 +41,7 @@
 
             <div class="event-facts" aria-label="Event information">
                 <div class="fact">
-                    <span class="fact-label">Created</span>
+                    <span class="fact-label">Registration - End</span>
                     <strong id="hackathonDates">Not specified</strong>
                 </div>
                 <div class="fact">
@@ -49,7 +49,7 @@
                     <strong id="hackathonLocation">Not specified</strong>
                 </div>
                 <div class="fact">
-                    <span class="fact-label">Team size</span>
+                    <span class="fact-label">Required team size</span>
                     <strong id="hackathonTeamSize">Not specified</strong>
                 </div>
                 <div class="fact">
@@ -59,6 +59,7 @@
             </div>
 
             <div class="details-body">
+                <p><a class="primary-button" id="viewHackathonResults" href="#" hidden>View Results</a></p>
                 <section aria-labelledby="challengeTitle">
                     <h2 id="challengeTitle">The challenge</h2>
                     <p id="hackathonChallenge">Loading the hackathon challenge.</p>
@@ -66,17 +67,20 @@
                 <section aria-labelledby="scheduleTitle">
                     <h2 id="scheduleTitle">Schedule</h2>
                     <ul class="schedule-list" id="hackathonSchedule">
-                        <li><time id="hackathonCreatedTime">--</time><span>Hackathon created</span></li>
+                        <li><time id="hackathonRegistrationTime">--</time><span>Registration deadline</span></li>
+                        <li><time id="hackathonStartTime">--</time><span>Hackathon starts</span></li>
+                        <li><time id="hackathonEndTime">--</time><span>Hackathon ends</span></li>
                     </ul>
                 </section>
-                <aside class="join-card">
+                <aside class="join-card" id="registrationControls" hidden>
                     <div>
                         <h2>Ready to take part?</h2>
-                        <p>Register for this hackathon to become a participant</p>
+                        <p>Register for this hackathon to become a participant.</p>
                     </div>
-                    <button id="registerButton" class="primary-button">Register</button>
+                    <a id="loginToRegister" class="primary-button" href="./login.html" hidden>Login to Register</a>
+                    <button id="registerButton" class="primary-button" disabled hidden>Register</button>
                     <p id="registrationMessage" class="registration-status" role="status"></p>
-                    <a class="primary-button" id="joinTeamBtn" href="./team.html" hidden >Join Team</a>
+                    <a class="primary-button" id="joinTeamBtn" href="./hackathon.html" hidden>Manage Team</a>
                 </aside>
             </div>
         </section>

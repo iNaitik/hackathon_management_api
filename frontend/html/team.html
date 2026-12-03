@@ -14,23 +14,25 @@
             <ul class="nav-links">
                 <li><a href="./index.html">Home</a></li>
                 <li><a href="./hackathon.html">Hackathons</a></li>
-                <li><a class="active" href="./team.html">Teams</a></li>
+                <li><a class="active" data-dashboard-link href="./login.html">My Hackathons</a></li>
                 <li><a href="./leaderboard.html">Leaderboard</a></li>
             </ul>
+            <div class="nav-buttons"></div>
         </nav>
     </header>
     <main>
-        <section class="hero">
-            <div class="hero-content">
+        <section class="team-container">
+            <a class="back-link" id="backToHackathon" href="./hackathon.html">← Back to hackathons</a>
+            <p id="teamStatus" class="team-status" role="status">Loading team information...</p>
+
+            <header class="team-heading">
                 <span class="eyebrow">Team management</span>
-                <h1>Build your dream team.</h1>
-                <p>Create a team or join one to compete in an upcoming hackathon.</p>
-                <div class="hero-actions">
-                    <a href="./register.html" class="primary-button">Get started</a>
-                    <a href="./index.html" class="secondary-button">Back to home</a>
-                </div>
-            </div>
+                <h1 id="teamPageTitle">Loading hackathon...</h1>
+            </header>
+
+            <div id="teamContent" class="team-content" aria-live="polite"></div>
         </section>
     </main>
+    <script type="module" src="../js/scripts.js"></script>
 </body>
 </html>

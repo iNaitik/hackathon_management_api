@@ -10,27 +10,56 @@
 <body class="leaderboard-page">
     <header class="header">
         <nav class="navbar" aria-label="Main navigation">
-            <a class="brand" href="/">HMA</a>
+            <a class="brand" href="./index.html">HMA</a>
             <ul class="nav-links">
                 <li><a href="./index.html">Home</a></li>
                 <li><a href="./hackathon.html">Hackathons</a></li>
-                <li><a href="./team.html">Teams</a></li>
+                <li><a data-dashboard-link href="./login.html">My Hackathons</a></li>
                 <li><a class="active" href="./leaderboard.html">Leaderboard</a></li>
             </ul>
+            <div class="nav-buttons"></div>
         </nav>
     </header>
     <main>
         <section class="hero">
             <div class="hero-content">
-                <span class="eyebrow">Live rankings</span>
-                <h1>See who is leading.</h1>
-                <p>View project scores and follow the leaderboard as votes come in.</p>
+                <span class="eyebrow">Hackathon results</span>
+                <h1 id="leaderboardPageHeading">See who is leading.</h1>
+                <p>View organizer-evaluated project scores after the leaderboard is published.</p>
                 <div class="hero-actions">
                     <a href="./hackathon.html" class="primary-button">View hackathons</a>
                     <a href="./index.html" class="secondary-button">Back to home</a>
                 </div>
             </div>
         </section>
+        <section class="leaderboard-shell" aria-label="Published hackathon results">
+            <p id="leaderboardPageStatus" class="leaderboard-page-status" role="status" aria-live="polite">
+                Loading leaderboard...
+            </p>
+            <section id="publishedHackathons" class="published-hackathons" aria-label="Published leaderboards" hidden></section>
+            <section id="leaderboardResults" class="leaderboard-results" aria-labelledby="resultsTitle" hidden>
+                <header class="results-heading">
+                    <div>
+                        <h2 id="resultsTitle"></h2>
+                        <p id="resultsDates"></p>
+                    </div>
+                    <span id="resultsPublicationBadge" class="results-publication-badge">Published</span>
+                </header>
+                <div id="resultsEmptyState" class="leaderboard-empty" hidden>
+                    No evaluated projects are available for this hackathon yet.
+                </div>
+                <div id="leaderboardTableWrap" class="leaderboard-table-wrap" hidden>
+                    <table class="results-table">
+                        <thead>
+                            <tr><th>Rank</th><th>Team</th><th>Project</th><th>Score</th></tr>
+                        </thead>
+                        <tbody id="leaderboardTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
     </main>
+    <script type="module" src="../js/scripts.js"></script>
+    <script type="module" src="../js/leaderboard.js"></script>
 </body>
 </html>

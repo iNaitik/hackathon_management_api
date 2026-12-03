@@ -3,17 +3,39 @@ from app import schemas,utils,models,oauth2
 from sqlalchemy.orm import Session
 from app.database import get_db
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.exc import IntegrityError
 
 router = APIRouter(
     tags = ["Authentication"]
 )
 
-@router.post('/register',response_model=schemas.UserOut)
-async def register(user:schemas.UserCreate, db: Session = Depends(get_db) ):
-    user.password = utils.hash_password(user.password)
-    new_user = models.User(**user.model_dump())
-    db.add(new_user)
-    db.commit()
+@router.post("/register",response_model=schemas.UserOut,status_code=status.HTTP_201_CREATED)
+async def register(user: schemas.UserCreate,db: Session = Depends(get_db)):
+    
+    existing_user = db.query(models.User).filter(
+        models.User.email == user.email).first()
+
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email is already registered"
+        )
+
+    user_data = user.model_dump()
+    user_data["password"] = utils.hash_password(user.password)
+
+    new_user = models.User(**user_data)
+
+    try:
+        db.add(new_user)
+        db.commit()
+    except IntegrityError: # IntegrityError is raised when there is a conflict with unique constraints in the database, such as trying to insert a duplicate email.
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Unable to register: conflicting user data"
+        )
+
     db.refresh(new_user)
 
     return new_user
@@ -32,7 +54,8 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends(), db:Session = D
 
     return {
         "access_token":access_token,
-        "token_type": "bearer"
+        "token_type": "bearer",
+        "role": db_user.role
     }
 
 @router.get("/")

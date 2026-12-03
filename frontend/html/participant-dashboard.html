@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Welcome to your HMA participant dashboard. Discover hackathons, teams, and submissions.">
+    <title>Participant Dashboard - HMA</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/index.css">
+</head>
+<body class="index-page">
+    <header class="header">
+        <nav class="navbar" aria-label="Main navigation">
+            <a class="brand" href="./index.html">HMA</a>
+
+            <ul class="nav-links">
+                <li><a href="./index.html">Home</a></li>
+                <li><a href="./hackathon.html">Hackathons</a></li>
+                <li><a class="active" data-dashboard-link href="./login.html">My Hackathons</a></li>
+                <li><a href="./leaderboard.html">Leaderboard</a></li>
+            </ul>
+
+            <div class="nav-buttons">
+                <a href="./hackathon.html" class="secondary-button">Browse</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="dashboard-container">
+            <header class="dashboard-heading">
+                <div>
+                    <span class="eyebrow">Participant dashboard</span>
+                    <h1>Welcome back.</h1>
+                    <p>Manage your registered hackathons, teams, and project submissions.</p>
+                </div>
+                <a href="./hackathon.html" class="primary-button">Browse hackathons</a>
+            </header>
+            <p id="dashboardStatus" class="dashboard-status" role="status">Loading your hackathons...</p>
+            <section aria-labelledby="registeredHeading">
+                <h2 id="registeredHeading">My Hackathons</h2>
+                <div id="registeredHackathons" class="dashboard-grid"></div>
+            </section>
+        </section>
+    </main>
+
+    <script type="module" src="../js/scripts.js"></script>
+</body>
+</html>

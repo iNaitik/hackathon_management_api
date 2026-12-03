@@ -2,6 +2,10 @@
     background: var(--background);
 }
 
+#viewHackathonResults[hidden] {
+    display: none;
+}
+
 .details-main {
     width: min(900px, calc(100% - 40px));
     margin: 0 auto;
@@ -166,6 +170,10 @@
     border: 1px solid #dfe7ff;
     border-radius: 12px;
     background: #f7f9ff;
+}
+
+.join-card[hidden] {
+    display: none;
 }
 
 .join-card > div {

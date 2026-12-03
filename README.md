@@ -174,7 +174,7 @@ This starts:
 
 Example run:
 ```bash
-docker compose exec api alembic revision --autogenerate -m "create events table"
+docker compose exec api alembic revision --autogenerate -m "ENTER MESSAGE"
 ```
 
 ### Run Database Migrations

@@ -14,16 +14,92 @@
 
 .register-form {
     display: grid;
-    gap: 10px;
+    gap: 18px;
 }
 
-.register-form label {
-    margin-top: 6px;
+.role-selector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.role-selector legend {
+    grid-column: 1 / -1;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.role-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.role-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.role-option-card {
+    display: grid;
+    min-height: 82px;
+    align-content: center;
+    gap: 5px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #ffffff;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.role-option input:checked + .role-option-card {
+    border-color: var(--primary);
+    background: rgba(37, 99, 235, 0.06);
+}
+
+.role-option input:focus-visible + .role-option-card {
+    outline: 2px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+
+.role-title {
+    color: var(--text);
     font-size: 14px;
     font-weight: 700;
 }
 
-.register-form input {
+.role-description {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.register-fields {
+    display: grid;
+    gap: 10px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+}
+
+.register-fields h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.register-fields label {
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.register-fields input {
     width: 100%;
     height: 46px;
     padding: 0 14px;
@@ -34,12 +110,12 @@
     font: inherit;
 }
 
-.register-form input:focus {
+.register-fields input:focus {
     outline: 2px solid rgba(37, 99, 235, 0.18);
     border-color: var(--primary);
 }
 
-.register-form .primary-button {
+.register-fields .primary-button {
     width: 100%;
     margin-top: 10px;
     border: 0;
@@ -65,5 +141,15 @@
 
     .register-illustration img {
         max-width: 520px;
+    }
+}
+
+@media (max-width: 480px) {
+    .role-selector {
+        grid-template-columns: 1fr;
+    }
+
+    .register-fields {
+        padding: 18px;
     }
 }
