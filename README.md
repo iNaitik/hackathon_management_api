@@ -25,7 +25,18 @@ A full-stack platform for running hackathons, from the first registration to the
 > [!NOTE]
 > The hosted demo uses HTTP. Use fictional details and a disposable password, or try the app locally.
 
-[Features](#features) · [Architecture](#architecture) · [Tech stack](#tech-stack) · [API endpoints](#api-endpoints) · [Testing](#testing) · [Deployment](#deployment)
+[Screenshots](#screenshots) · [Features](#features) · [Architecture](#architecture) · [Tech stack](#tech-stack) · [API endpoints](#api-endpoints) · [Testing](#testing) · [Deployment](#deployment)
+
+## Screenshots
+
+[![Homepage with links to create an account and explore hackathons](docs/screenshots/home.png)](docs/screenshots/home.png)
+
+| Browse hackathons | Organizer dashboard |
+| :--- | :--- |
+| [![Event listing with dates and completion status](docs/screenshots/hackathons.png)](docs/screenshots/hackathons.png) | [![Organizer dashboard with team size, registration deadline and published results](docs/screenshots/organizer.png)](docs/screenshots/organizer.png) |
+| Participants can check event dates and see which hackathons have ended. | Organizers can manage an event, review its settings, and open published results. |
+
+_Select any screenshot to view it at full size._
 
 ## Features
 
