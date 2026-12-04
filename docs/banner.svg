@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">Hackathon Management Platform</title>
+<desc id="desc">A gold trophy above a three-place podium on a dark blue background.</desc>
+<defs>
+ <linearGradient id="bg"><stop stop-color="#0b162b"/><stop offset="1" stop-color="#173855"/></linearGradient>
+ <linearGradient id="cup" x2="1" y2="1"><stop stop-color="#ffe99b"/><stop offset="1" stop-color="#ffac36"/></linearGradient>
+ <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#92dae7" opacity=".24"/></pattern>
+</defs>
+<rect width="1200" height="320" rx="22" fill="url(#bg)"/>
+<path d="M710 0H1180Q1200 0 1200 20V300Q1200 320 1180 320H710Z" fill="url(#dots)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+ <text x="62" y="65" font-size="19" fill="#66ead5" font-weight="700" letter-spacing="4">FULL-STACK WEB APPLICATION</text>
+ <g fill="#f7fbff" font-size="64" font-weight="700" letter-spacing="-2"><text x="59" y="145">Hackathon</text><text x="59" y="216">Management Platform</text></g>
+ <text x="63" y="271" font-size="24" fill="#bed3e9">Form teams. Submit projects. Publish results.</text>
+ <circle cx="957" cy="154" r="133" fill="#122d4a" stroke="#315572" stroke-width="2"/>
+ <path d="M920 75H891Q893 118 931 120M994 75H1023Q1021 118 983 120" fill="none" stroke="#ffca63" stroke-width="9"/>
+ <path d="M916 58H998Q998 128 964 137V156H984V166H930V156H950V137Q916 128 916 58" fill="url(#cup)"/>
+ <path d="M957 73L963 85L976 87L966 97L969 110L957 104L945 110L948 97L938 87L951 85Z" fill="#81551b"/>
+ <rect x="821" y="214" width="84" height="62" rx="7" fill="#91baff"/><rect x="915" y="182" width="84" height="94" rx="7" fill="#60e4ce"/><rect x="1009" y="233" width="84" height="43" rx="7" fill="#b8a5ff"/>
+ <g font-size="29" font-weight="700" text-anchor="middle" fill="#10213b"><text x="863" y="253">2</text><text x="957" y="222">1</text><text x="1051" y="264">3</text></g>
+</g>
+<path d="M835 89h18m-9-9v18m226 45h20m-10-10v20" stroke="#65ead4" stroke-width="4"/><path d="M854 156l10 10m191-113l-7 13m65 132l12-6" stroke="#ffd374" stroke-width="6"/>
+</svg>
