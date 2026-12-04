@@ -1,342 +1,130 @@
-# Hackathon Management API
+# Hackathon Management Platform
 
-![Python](https://img.shields.io/badge/Python-3.12-blue.svg)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-ORM-red.svg)
-![Alembic](https://img.shields.io/badge/Alembic-Migrations-green.svg)
-![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)
+Organizers can run a hackathon from registration through final rankings. Participants can find events, form teams by invitation, submit a project, and see results once the organizer publishes them.
 
-A production-style backend API built with FastAPI and PostgreSQL for managing hackathons, including team formation, project submissions, voting, and leaderboard generation.
+Built by [Naitik](https://github.com/iNaitik) with **FastAPI, PostgreSQL, and vanilla JavaScript**. Deployed on **AWS EC2** with Docker Compose, Nginx, and GitHub Actions.
 
-## Project Goal
+[Live demo](http://16.170.252.54/) · [API documentation](http://16.170.252.54/api/docs) · [Run locally](#run-locally) · [Deployment workflow](.github/workflows/build-deploy.yml)
 
-This project was built to practice backend engineering concepts beyond basic CRUD operations, including authentication, relational database design, SQL aggregations, schema migrations, Docker-based development, and business rule enforcement.
+> The demo currently uses HTTP. Use fictional data and a disposable password. For account testing, the local setup is preferable.
 
-## Features
+## How a hackathon works
 
-### Authentication and Security
-
-- User registration
-- Secure login system
-- JWT-based authentication
-- Protected API endpoints
-
-### Team Management
-
-- Create teams
-- Join existing teams
-- Validate team capacity
-- Prevent multiple team memberships within the same hackathon
-
-### Hackathon Management
-
-- Create hackathons
-- Associate teams with specific hackathons
-
-### Project Submission System
-
-- Allow one submission per team
-- Verify team member authorization
-- Store project information and links
-
-### Voting System
-
-- Score projects from 1 to 10
-- Prevent duplicate voting
-- Prevent self-voting
-- Enforce business rules at the API level
-
-### Dynamic Leaderboard
-
-- Rank teams by average vote score
-- Calculate vote statistics using SQL aggregations
-- Generate real-time leaderboards
-
-### Dockerized Development
-
-- Dockerfile for containerizing the FastAPI application
-- Docker Compose setup for the API and PostgreSQL database
-- Persistent PostgreSQL storage using Docker volumes
-- Environment-based configuration using `.env`
-
-## Tech Stack
-
-| Category | Technology |
-| --- | --- |
-| Backend Framework | FastAPI |
-| Database | PostgreSQL 16 |
-| ORM | SQLAlchemy |
-| Authentication | JWT |
-| Validation | Pydantic |
-| Migrations | Alembic |
-| Containerization | Docker |
-| Language | Python 3.12 |
-
-## Key Concepts Demonstrated
-
-- JWT authentication and authorization
-- SQLAlchemy ORM relationships
-- One-to-many and many-to-many database design
-- Database migrations with Alembic
-- SQL joins and aggregations
-- REST API development
-- Business logic validation
-- Dependency injection with FastAPI
-- Dockerized backend development
-- PostgreSQL service orchestration with Docker Compose
-
-## API Endpoints
-
-### Authentication
-
-| Method | Endpoint | Description |
+| Stage | Organizer | Participant |
 | --- | --- | --- |
-| `POST` | `/register` | Register a new user |
-| `POST` | `/login` | Authenticate a user and return a JWT |
+| Registration | Set dates, location, registration deadline, and team size | Browse events and register |
+| Team formation | Review registered participants | Create a team or join with an invitation code |
+| Submission | Review submitted projects | Submit one project per team |
+| Evaluation | Score each project from 1 to 10 | Wait for results |
+| Results | Publish the leaderboard after the event ends | View ranked teams and projects |
 
-### Hackathons
+### Rules enforced by the API
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `POST` | `/hackathons` | Create a new hackathon |
+- **Team membership.** A participant must register before joining a team. The API checks the invitation code, available places, and whether the participant already belongs to a team in that event.
+- **Invitation privacy.** The team list omits invitation codes. Only the team creator can retrieve the code from the team's private details.
+- **Result publication.** Only the event owner can publish results. The event must have ended, at least one project must be submitted, and every submission must have a score. Publication closes scoring.
+- **Ranking.** Projects appear in descending score order. Equal scores are ordered by team ID so the display stays consistent.
 
-### Teams
+## Architecture
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `POST` | `/teams` | Create a team |
-| `POST` | `/teams/{id}/join` | Join an existing team |
+```mermaid
+flowchart TD
+    browser[Browser] --> nginx
+    subgraph ec2[AWS EC2]
+        nginx[Nginx] -->|Pages and assets| web[HTML, CSS, JavaScript]
+        nginx -->|/api/| api[FastAPI container]
+        api -->|SQLAlchemy| db[PostgreSQL 16 container]
+        db --> volume[(Persistent Docker volume)]
+    end
+```
 
-### Submissions
+Nginx serves the frontend and forwards API requests on the same host. For example, the browser calls `/api/login` and FastAPI receives `/login`. The production setting `ROOT_PATH=/api` keeps Swagger URLs aligned with that public prefix.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `POST` | `/teams/{team_id}/submit` | Submit a project for a team |
+FastAPI validates requests with Pydantic and uses JWTs for authentication. The [route handlers](app/routes) check roles, ownership, and event rules. [SQLAlchemy models](app/models.py) describe the data, and [Alembic migrations](alembic/versions) track schema changes.
 
-### Voting
+## Run locally
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `POST` | `/submissions/{submission_id}/vote` | Vote on a submitted project |
+Install Git, Docker with Compose, and Python 3.12. Start Docker before continuing.
 
-### Leaderboard
-
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/hackathons/{hackathon_id}/leaderboard` | Get the hackathon leaderboard |
-
-## Getting Started
-
-### Prerequisites
-
-Install the following tools before running the project:
-
-- [Git](https://git-scm.com/)
-- [Docker](https://www.docker.com/)
-
-### Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/iNaitik/hackathon_management_api.git
 cd hackathon_management_api
 ```
 
-## Run with Docker
+### 2. Configure the environment
 
-Docker is the recommended way to run this project because it starts both the FastAPI application and PostgreSQL database together.
+Create a file named `.env` in the repository root. Replace both placeholders with separate random values. Run `python -c "import secrets; print(secrets.token_hex(32))"` twice to generate them.
 
-### Create Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-DATABASE_URL=postgresql://postgres:1353@postgres:5432/hackathon
-SECRET_KEY=your_secret_key
+```dotenv
+POSTGRES_PASSWORD=REPLACE_DB_PASSWORD
+DATABASE_URL=postgresql://postgres:REPLACE_DB_PASSWORD@postgres:5432/hackathon
+SECRET_KEY=REPLACE_SIGNING_KEY
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 ```
 
-The hostname `postgres` is the database service name defined in `docker-compose.yml`.
+Use the same database password in both places. Keep `.env` private. Inside Compose, the database address is `postgres:5432`. A database client on your computer can use `localhost:5433`.
 
-### Build and Start Containers
-
-```bash
-docker compose up --build
-```
-
-This starts:
-
-- FastAPI application on `http://127.0.0.1:8000`
-- PostgreSQL database on port `5432`
-
-### Generate Migrations
-
-Example run:
-```bash
-docker compose exec api alembic revision --autogenerate -m "ENTER MESSAGE"
-```
-
-### Run Database Migrations
-
-In a separate terminal, run:
+### 3. Start PostgreSQL and initialize the API
 
 ```bash
-docker compose exec api alembic upgrade head
+docker compose up -d postgres
+docker compose exec postgres pg_isready -U postgres -d hackathon
 ```
 
-### Stop Containers
+Once PostgreSQL reports that it is accepting connections, run the migrations and start the API.
 
 ```bash
-docker compose down
+docker compose build api
+docker compose run --rm api alembic upgrade head
+docker compose up -d api
 ```
 
-### Stop Containers and Remove Database Volume
+Open [local Swagger UI](http://localhost:8000/docs) to explore the API.
 
-Use this only when you want to reset the database completely:
+### 4. Serve the frontend
+
+From the repository root, run the following in another terminal.
 
 ```bash
-docker compose down -v
+python -m http.server 5500 --bind 127.0.0.1 --directory frontend
 ```
 
-## Local Development Without Docker
+Open the [local homepage](http://127.0.0.1:5500/html/index.html). The [frontend configuration](frontend/js/config.js) selects the local API automatically. To try both dashboards, register an organizer and a participant in separate browser profiles.
 
-If you prefer running the project directly on your machine, install Python and PostgreSQL locally.
+To stop the frontend, press Ctrl+C. Run `docker compose down` to stop the containers while preserving the database volume.
 
-### Create a Virtual Environment
+## Tests and migrations
+
+The [pytest suite](tests) covers authentication, hackathons, teams, and leaderboard behavior. It uses an isolated SQLite database. Run it from the repository root in an activated Python virtual environment.
 
 ```bash
-python -m venv .venv
+python -m pip install -r requirements.txt pytest
+python -m pytest tests -v
 ```
 
-### Activate the Virtual Environment
-
-On Windows:
+The SQLite tests do not exercise the PostgreSQL migration history. After applying migrations locally, verify the current revision and check for schema differences separately.
 
 ```bash
-.venv\Scripts\activate
+docker compose exec api alembic current
+docker compose exec api alembic check
 ```
-
-On Linux or macOS:
-
-```bash
-source .venv/bin/activate
-```
-
-### Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### Configure Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-DATABASE_URL=postgresql://username:password@localhost:5432/hackathon
-SECRET_KEY=your_secret_key
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-```
-
-### Run Database Migrations
-
-```bash
-alembic upgrade head
-```
-
-### Start the Development Server
-
-```bash
-uvicorn app.main:app --reload
-```
-
-## Testing
-
-The test suite uses an isolated SQLite database and does not require Docker or PostgreSQL.
-
-### Install Pytest
-
-```bash
-pip install pytest
-```
-
-### Run Tests
-
-On Windows:
-
-```powershell
-.venv\Scripts\Activate.ps1
-pytest
-```
-
-On Linux or macOS:
-
-```bash
-source .venv/bin/activate
-pytest
-```
-
-## API Documentation
-
-FastAPI automatically generates interactive API documentation after the server starts:
-
-- Swagger UI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- ReDoc: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
-
-## Docker Services
-
-| Service | Description | Port |
-| --- | --- | --- |
-| `api` | FastAPI backend application | `8000` |
-| `postgres` | PostgreSQL database | `5432` |
 
 ## Deployment
 
-The application is publicly deployed as a Docker-based Web Service on **Render**, with **Render PostgreSQL** as the production database. Render pulls the prebuilt application image from Docker Hub rather than building the application directly from the GitHub repository.
+[GitHub Actions](https://github.com/iNaitik/hackathon_management_api/actions) runs tests on pushes and pull requests. A successful push to `master` also triggers deployment.
 
-Production architecture:
+1. GitHub Actions builds the Docker image and publishes it to Docker Hub.
+2. EC2 pulls the image and runs `alembic upgrade head` in a temporary API container.
+3. Docker Compose updates the API service while PostgreSQL keeps its persistent volume.
+4. The workflow copies the bundled frontend to `/var/www/hackathon/frontend/`, where Nginx serves it.
 
-```
-Developer
-   ↓
-GitHub
-   ↓
-GitHub Actions CI
-   ↓
-Run Tests
-   ↓
-Docker Build
-   ↓
-Docker Hub
-   ↓
-GitHub Actions CD
-   ↓
-Render Deploy Hook
-   ↓
-Render
-   ↓
-FastAPI + Render PostgreSQL
-```
+The repository's [Compose file](docker-compose.yml) is for local development. EC2 uses a separate Compose configuration, server-side environment settings, and an existing Nginx site.
 
-CI runs on pushes and pull requests. Pull requests run CI and pytest but do not push the production Docker image or trigger deployment. A push to `master` builds and publishes `<DOCKER_USERNAME>/hackathon_management_api:latest` to Docker Hub after CI succeeds, then GitHub Actions triggers the Render Deploy Hook. Failed tests stop the pipeline and prevent production deployment.
+### Next improvements
 
-Database migrations (`alembic upgrade head`) are applied automatically during container startup, before the FastAPI/Uvicorn server starts.
-
-- **Live API:** [https://hackathon-management-api-sdqt.onrender.com](https://hackathon-management-api-sdqt.onrender.com)
-- **Swagger/OpenAPI docs:** [https://hackathon-management-api-sdqt.onrender.com/docs](https://hackathon-management-api-sdqt.onrender.com/docs)
-
-This is separate from local development (above), which continues to run via Docker Compose with its own PostgreSQL container.
-
-## Future Improvements
-
-- Judge roles and evaluation system
-- Admin management features
-- Team leave functionality
-
-## Author
-
-**Naitik**
-
-Built as a backend engineering project to explore FastAPI, PostgreSQL, SQLAlchemy, JWT authentication, Alembic migrations, and Docker-based development.
+- Enable HTTPS before accepting real user credentials.
+- Automate off-host database backups and test restoration.
+- Add post-deployment checks for the homepage and API.
