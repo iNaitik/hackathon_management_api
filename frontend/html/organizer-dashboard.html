@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Organizer dashboard for managing hackathons.">
+    <title>Organizer Dashboard - HMA</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/organizer.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar" aria-label="Main navigation">
+            <a class="brand" href="./index.html">HMA</a>
+            <ul class="nav-links">
+                <li><a href="./index.html">Home</a></li>
+                <li><a class="active" href="./organizer-dashboard.html">Dashboard</a></li>
+                <li><a href="./leaderboard.html">Leaderboard</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <button id="dashboardLogout" type="button" class="login-button logout-button">Logout</button>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <section class="organizer-shell">
+            <header class="organizer-heading">
+                <div>
+                    <span class="eyebrow">Organizer dashboard</span>
+                    <h1>Manage your hackathons</h1>
+                    <p>Create events and oversee registrations, teams, submissions, and evaluations.</p>
+                </div>
+                <button id="createHackathonButton" type="button" class="primary-button">Create Hackathon</button>
+            </header>
+
+            <p id="dashboardStatus" class="organizer-status" role="status" aria-live="polite">Loading your hackathons...</p>
+            <section id="hackathonGrid" class="organizer-grid" aria-label="Owned hackathons"></section>
+        </section>
+
+        <div id="hackathonModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hackathonModalTitle" hidden>
+            <div class="modal-card">
+                <header class="modal-header">
+                    <h2 id="hackathonModalTitle">Create Hackathon</h2>
+                    <button id="closeHackathonModal" type="button" class="icon-button" aria-label="Close">&times;</button>
+                </header>
+                <form id="hackathonForm" novalidate>
+                    <input id="hackathonId" type="hidden">
+                    <div class="form-grid">
+                        <label class="field field-wide">Title
+                            <input id="title" name="title" type="text" maxlength="200" required>
+                        </label>
+                        <label class="field field-wide">Description
+                            <textarea id="description" name="description" rows="4"></textarea>
+                        </label>
+                        <label class="field">Location
+                            <input id="location" name="location" type="text" maxlength="200" required>
+                        </label>
+                        <label class="field">Required team size
+                            <input id="teamSize" name="team_size" type="number" min="1" step="1" required>
+                        </label>
+                        <label class="field">Registration deadline
+                            <input id="registrationDeadline" name="registration_deadline" type="date" required>
+                        </label>
+                        <label class="field">Start date
+                            <input id="startDate" name="start_date" type="date" required>
+                        </label>
+                        <label class="field field-wide">End date
+                            <input id="endDate" name="end_date" type="date" required>
+                        </label>
+                    </div>
+                    <p id="hackathonFormStatus" class="form-status" role="alert" aria-live="polite"></p>
+                    <div class="modal-actions">
+                        <button id="cancelHackathonModal" type="button" class="secondary-button">Cancel</button>
+                        <button id="saveHackathonButton" type="submit" class="primary-button">Create Hackathon</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+    <script type="module" src="../js/scripts.js"></script>
+    <script type="module" src="../js/organizer.js"></script>
+</body>
+</html>

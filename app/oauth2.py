@@ -21,13 +21,17 @@ def create_access_token(data:dict):
 
     return encoded_jwt
 
-def verify_access_token(token:str, credentials_exception):
+def verify_access_token(token: str, credentials_exception):
     try:
-        payload = jwt.decode(token,SECRET_KEY,algorithms=[ALGORITHM])
+        payload = jwt.decode(token,SECRET_KEY,algorithms=[ALGORITHM],
+                             options={"require_exp": True})
+
         user_id = payload.get("user_id")
-        if user_id is None:
+
+        if type(user_id) is not int or user_id <= 0:
             raise credentials_exception
         return user_id
+
     except JWTError:
         raise credentials_exception
 
@@ -42,3 +46,25 @@ def get_current_user(token:str = Depends(oauth2_scheme), db:Session = Depends(ge
     if user is None:
         raise credentials_exception
     return user
+
+def get_current_organizer(
+    current_user = Depends(get_current_user)
+):
+    if current_user.role != "organizer":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only organizers can perform this action"
+        )
+
+    return current_user
+
+def get_current_participant(
+    current_user = Depends(get_current_user)
+):
+    if current_user.role != "participant":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only participants can perform this action"
+        )
+
+    return current_user

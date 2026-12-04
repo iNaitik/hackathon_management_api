@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Submission - HMA</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/submission.css">
+</head>
+<body class="submission-page">
+    <header class="header">
+        <nav class="navbar" aria-label="Main navigation">
+            <a class="brand" href="./index.html">HMA</a>
+            <ul class="nav-links">
+                <li><a href="./index.html">Home</a></li>
+                <li><a href="./hackathon.html">Hackathons</a></li>
+                <li><a class="active" data-dashboard-link href="./login.html">My Hackathons</a></li>
+                <li><a href="./leaderboard.html">Leaderboard</a></li>
+            </ul>
+            <div class="nav-buttons"></div>
+        </nav>
+    </header>
+    <main>
+        <section class="submission-container">
+            <a class="back-link" id="backToTeam" href="./participant-dashboard.html">← Back to my team</a>
+            <span class="eyebrow">Project submission</span>
+            <h1 id="submissionPageTitle">Loading project...</h1>
+            <p id="submissionStatus" class="submission-status" role="status">Loading submission information...</p>
+            <div id="submissionContent" class="submission-content" aria-live="polite"></div>
+        </section>
+    </main>
+    <script type="module" src="../js/scripts.js"></script>
+</body>
+</html>

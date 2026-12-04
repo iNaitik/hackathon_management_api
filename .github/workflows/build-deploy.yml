@@ -78,8 +78,23 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
+            set -e
+
             cd ~/apps/hackathon_management_api
+
+            echo "Pulling latest Docker image..."
             docker compose pull api
+
+            echo "Running database migrations..."
+            docker compose run --rm --no-deps api alembic upgrade head
+
+            echo "Updating backend..."
             docker compose up -d --no-deps api
-            docker image prune -f                        
-        
+
+            echo "Deploying frontend..."
+            docker cp hackathon-api:/app/frontend/. /var/www/hackathon/frontend/
+
+            echo "Cleaning unused Docker images..."
+            docker image prune -f
+
+            echo "Deployment completed successfully!"

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage a hackathon and evaluate project submissions.">
+    <title>Manage Hackathon - HMA</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/organizer.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar" aria-label="Main navigation">
+            <a class="brand" href="./index.html">HMA</a>
+            <ul class="nav-links">
+                <li><a href="./organizer-dashboard.html">Dashboard</a></li>
+                <li><a class="active" href="./organizer-hackathon.html">Manage</a></li>
+                <li><a href="./leaderboard.html">Leaderboard</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <button id="managementLogout" type="button" class="login-button logout-button">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="organizer-shell management-shell">
+        <header class="management-heading">
+            <div>
+                <a class="back-link" href="./organizer-dashboard.html">&larr; Back to dashboard</a>
+                <span class="eyebrow">Hackathon management</span>
+                <h1 id="managementTitle">Loading hackathon...</h1>
+                <p id="managementStatus" class="organizer-status" role="status" aria-live="polite">Loading hackathon details...</p>
+            </div>
+            <a id="editHackathonLink" class="primary-button" href="#">Edit hackathon</a>
+        </header>
+
+        <section id="overviewSection" class="overview-card" hidden>
+            <dl id="overviewDetails" class="overview-grid"></dl>
+        </section>
+
+        <section aria-labelledby="statisticsHeading">
+            <h2 id="statisticsHeading">Summary</h2>
+            <div class="stat-grid">
+                <article class="stat-card"><span>Registered participants</span><strong id="participantStat">Loading</strong></article>
+                <article class="stat-card"><span>Total teams</span><strong id="teamStat">Loading</strong></article>
+                <article class="stat-card"><span>Project submissions</span><strong id="submissionStat">Loading</strong></article>
+                <article class="stat-card"><span>Evaluated projects</span><strong id="evaluatedStat">Loading</strong></article>
+                <article class="stat-card"><span>Pending evaluations</span><strong id="pendingStat">Loading</strong></article>
+            </div>
+        </section>
+
+        <section id="leaderboardSection" class="management-section" aria-labelledby="leaderboardHeading">
+            <div class="section-heading">
+                <h2 id="leaderboardHeading">Leaderboard preview</h2>
+                <span id="leaderboardPublicationBadge" class="status-badge">Loading</span>
+            </div>
+            <p id="leaderboardVisibilityStatus" class="table-status" role="status"></p>
+            <p id="leaderboardEligibilityStatus" class="table-status" role="status" aria-live="polite"></p>
+            <p id="leaderboardPreviewStatus" class="table-status" role="status" aria-live="polite">Loading leaderboard...</p>
+            <div id="leaderboardPreviewTableWrap" class="table-wrap" hidden>
+                <table class="leaderboard-preview-table">
+                    <thead>
+                        <tr><th>Rank</th><th>Team</th><th>Project</th><th>Score</th></tr>
+                    </thead>
+                    <tbody id="leaderboardPreviewBody"></tbody>
+                </table>
+            </div>
+            <div class="leaderboard-actions">
+                <button id="publishLeaderboardButton" type="button" class="primary-button" disabled>
+                    Publish leaderboard
+                </button>
+                <a id="viewPublishedLeaderboardLink" class="secondary-button" href="#" hidden>
+                    View published leaderboard
+                </a>
+            </div>
+            <p id="leaderboardPublishStatus" class="table-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="management-section" aria-labelledby="participantsHeading">
+            <div class="section-heading"><h2 id="participantsHeading">Registered participants</h2><span id="participantCount" class="section-count">Loading...</span></div>
+            <p id="participantStatus" class="table-status" role="status">Loading participants...</p>
+            <div class="table-wrap" id="participantTableWrap" hidden>
+                <table>
+                    <thead><tr><th>Participant ID</th><th>Name</th><th>Email</th><th>Registration date</th></tr></thead>
+                    <tbody id="participantTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="management-section" aria-labelledby="teamsHeading">
+            <div class="section-heading"><h2 id="teamsHeading">Teams</h2><span id="teamCount" class="section-count">Loading...</span></div>
+            <p id="teamStatus" class="table-status" role="status">Loading teams...</p>
+            <div class="table-wrap" id="teamTableWrap" hidden>
+                <table>
+                    <thead><tr><th>Team ID</th><th>Team name</th><th>Current members</th><th>Required team size</th><th>Creation date</th><th>Capacity</th></tr></thead>
+                    <tbody id="teamTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="management-section" aria-labelledby="submissionsHeading">
+            <div class="section-heading"><h2 id="submissionsHeading">Project submissions</h2><span id="submissionCount" class="section-count">Loading...</span></div>
+            <p id="submissionStatus" class="table-status" role="status">Loading submissions...</p>
+            <div class="table-wrap" id="submissionTableWrap" hidden>
+                <table>
+                    <thead><tr><th>Submission ID</th><th>Team name</th><th>Project name</th><th>Demo link</th><th>Submission date</th><th>Evaluation status</th><th>Current score</th><th>Project evaluation</th></tr></thead>
+                    <tbody id="submissionTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="../js/scripts.js"></script>
+    <script type="module" src="../js/organizer-hackathon.js"></script>
+</body>
+</html>

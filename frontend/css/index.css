@@ -1,0 +1,223 @@
+.feature-card {
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 20px 50px rgba(23, 32, 51, 0.08);
+}
+
+.feature-label {
+    display: block;
+    margin-bottom: 18px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.nav-button {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 21px;
+    background: #ffffff;
+    color: var(--text);
+    cursor: default;
+    transition: width 180ms ease, border-color 180ms ease;
+}
+
+.nav-button svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.nav-button-name {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition: max-width 180ms ease, opacity 180ms ease;
+}
+
+.nav-button:hover,
+.nav-button:focus-visible {
+    width: 112px;
+    border-color: var(--primary);
+}
+
+.nav-button:hover .nav-button-name,
+.nav-button:focus-visible .nav-button-name {
+    max-width: 60px;
+    opacity: 1;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.feature-grid article {
+    min-height: 140px;
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 10px;
+    background: #f5f7fb;
+}
+
+.feature-grid strong {
+    font-size: 30px;
+}
+
+.feature-grid span {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+@media (max-width: 520px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+    .feature-grid article {
+        min-height: 100px;
+    }
+}
+
+.dashboard-container {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 64px 0 80px;
+}
+
+.dashboard-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 36px;
+}
+
+.dashboard-heading h1 {
+    margin: 0;
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: -2px;
+}
+
+.dashboard-heading p {
+    margin: 12px 0 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.dashboard-status {
+    min-height: 24px;
+    color: var(--muted);
+}
+
+.dashboard-status.error {
+    color: #b42318;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.dashboard-hackathon-card,
+.dashboard-empty {
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.dashboard-hackathon-card h3,
+.dashboard-empty h3 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.dashboard-status-badge {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.dashboard-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 16px;
+    margin: 20px 0;
+}
+
+.dashboard-facts dt {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.dashboard-facts dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.dashboard-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+}
+
+.dashboard-empty p {
+    margin: 10px 0 20px;
+    color: var(--muted);
+}
+
+@media (max-width: 850px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .dashboard-container {
+        width: calc(100% - 32px);
+        padding: 42px 0 56px;
+    }
+
+    .dashboard-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dashboard-actions {
+        flex-direction: column;
+    }
+
+    .dashboard-actions a,
+    .dashboard-heading > a {
+        width: 100%;
+    }
+}
