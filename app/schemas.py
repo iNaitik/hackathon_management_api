@@ -131,6 +131,24 @@ class TeamOut(BaseModel):
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
 
+class TeamJoin(BaseModel):
+    invite_code: str = Field(
+        min_length=4,
+        max_length=4,
+        pattern=r"^[A-Z0-9]{4}$"
+    )
+
+    @field_validator("invite_code", mode="before")
+    @classmethod
+    def normalize_invite_code(cls, value):
+        if isinstance(value, str):
+            return value.strip().upper()
+        return value
+
+
+class TeamPrivateOut(TeamOut):
+    created_by: int
+    invite_code: str | None = None
 
 # Submission table schemas
 class Submission(BaseModel):

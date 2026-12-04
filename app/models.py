@@ -48,7 +48,9 @@ class Team(Base):
     hackathon_id = Column(Integer,ForeignKey("hackathons.id",ondelete="CASCADE"),nullable=False)
     created_at = Column(TIMESTAMP(timezone=True),nullable=False,server_default=text('now()'))
     capacity = Column(Integer, nullable=False, default=1)
-
+    created_by = Column(Integer,ForeignKey("users.id"),nullable=False)
+    invite_code = Column(String(8),nullable=False,unique=True)
+    
 # Team member table
 class Team_Member(Base):
     __tablename__ = "team_members"

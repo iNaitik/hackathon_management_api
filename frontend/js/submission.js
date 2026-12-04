@@ -224,7 +224,8 @@ function renderSubmissionForm(hackathon, team, content, periodActive) {
     nameInput.id = "projectName";
     nameInput.name = "project_name";
     nameInput.required = true;
-    nameInput.maxLength = 200;
+    nameInput.minLength = 2;
+    nameInput.maxLength = 150;
 
     const linkLabel = document.createElement("label");
     linkLabel.htmlFor = "demoLink";
@@ -265,8 +266,9 @@ function renderSubmissionForm(hackathon, team, content, periodActive) {
         }
         if (button.disabled) return;
         const projectName = nameInput.value.trim();
-        if (!projectName) {
-            formStatus.textContent = "Enter a project name.";
+        const projectNameLength = Array.from(projectName).length;
+        if (projectNameLength < 2 || projectNameLength > 150) {
+            formStatus.textContent = "Project name must contain between 2 and 150 characters.";
             formStatus.className = "submission-form-status error";
             return;
         }

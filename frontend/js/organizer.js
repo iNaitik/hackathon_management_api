@@ -87,7 +87,7 @@ export async function initializeOrganizerDashboard() {
         formStatus.className = "form-status";
     }
 
-    function openModal(hackathon = null) {
+    function openModal(hackathon = null, teams = []) {
         form.reset();
         formStatus.textContent = "";
         formStatus.className = "form-status";
@@ -101,8 +101,49 @@ export async function initializeOrganizerDashboard() {
         document.getElementById("registrationDeadline").value = hackathon?.registration_deadline || "";
         document.getElementById("startDate").value = hackathon?.start_date || "";
         document.getElementById("endDate").value = hackathon?.end_date || "";
+        const teamSizeInput = document.getElementById("teamSize");
+        const dateInputs = [
+            document.getElementById("registrationDeadline"),
+            document.getElementById("startDate"),
+            document.getElementById("endDate")
+        ];
+        const hasTeams = Boolean(hackathon && teams.length);
+        const endDate = hackathon ? new Date(`${hackathon.end_date}T00:00:00`) : null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const datesLocked = Boolean(hackathon && endDate && !Number.isNaN(endDate.getTime())
+            && today > endDate);
+        teamSizeInput.disabled = hasTeams;
+        teamSizeInput.title = hasTeams ? "Required team size cannot change after teams are created." : "";
+        dateInputs.forEach(input => {
+            input.disabled = datesLocked;
+            input.title = datesLocked ? "Hackathon dates cannot change after the event has ended." : "";
+        });
+        if (hasTeams || datesLocked) {
+            formStatus.textContent = [
+                hasTeams ? "Required team size is locked because teams already exist." : "",
+                datesLocked ? "Dates are locked because the hackathon has ended." : ""
+            ].filter(Boolean).join(" ");
+        }
         modal.hidden = false;
         document.getElementById("title").focus();
+    }
+
+    async function openExistingHackathon(hackathon) {
+        if (hackathon.leaderboard_published) {
+            setStatus(status, "Editing is disabled after leaderboard publication.", true);
+            return;
+        }
+        try {
+            const response = await authorizedFetch(`/hackathons/${encodeURIComponent(hackathon.id)}/teams`);
+            const teams = await readResponse(response, "Could not verify existing teams.");
+            if (!Array.isArray(teams)) {
+                throw new Error("Could not verify existing teams. Editing remains unavailable.");
+            }
+            openModal(hackathon, teams);
+        } catch (error) {
+            setStatus(status, error.message || "Could not verify existing teams. Editing remains unavailable.", true);
+        }
     }
 
     document.getElementById("createHackathonButton")?.addEventListener("click", () => openModal());
@@ -196,7 +237,7 @@ export async function initializeOrganizerDashboard() {
                     try {
                         const response = await authorizedFetch(`/hackathons/${encodeURIComponent(hackathon.id)}`);
                         const current = await readResponse(response, "Could not load hackathon details.");
-                        openModal(current);
+                        await openExistingHackathon(current);
                     } catch (error) {
                         setStatus(status, error.message || "Could not load hackathon details.", true);
                     }
@@ -282,11 +323,7 @@ export async function initializeOrganizerDashboard() {
         try {
             const response = await authorizedFetch(`/hackathons/${encodeURIComponent(editId)}`);
             const current = await readResponse(response, "Could not load hackathon details.");
-            if (current.leaderboard_published) {
-                setStatus(status, "Editing is disabled after leaderboard publication.", true);
-            } else {
-                openModal(current);
-            }
+            await openExistingHackathon(current);
         } catch (error) {
             setStatus(status, error?.message || "Could not load hackathon details.", true);
         }

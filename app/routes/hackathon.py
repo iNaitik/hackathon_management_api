@@ -224,28 +224,6 @@ async def get_registered_hackathons(db: Session = Depends(get_db),
 
     return hackathons
 
-# Get the current participant's team for a specific hackathon
-@router.get("/hackathons/{id}/my-team",
-            response_model=schemas.TeamOut | None)
-async def get_my_team(id: int,db: Session = Depends(get_db),
-    current_user = Depends(oauth2.get_current_participant)):
-
-    # Return 404 before checking team membership when the hackathon is missing.
-    hackathon = db.query(models.Hackathon).filter(
-        models.Hackathon.id == id).first()
-
-    if not hackathon:
-        raise HTTPException(status_code=404,detail="Hackathon not found")
-
-    team = db.query(models.Team).join(
-        models.Team_Member,
-        models.Team.id == models.Team_Member.team_id
-        ).filter(
-        models.Team_Member.user_id == current_user.id,
-        models.Team.hackathon_id == id).first()
-
-    return team
-
 # Get the current participant's submission for a team
 @router.get("/teams/{id}/submission",response_model=schemas.SubmissionOut | None)
 async def get_team_submission(

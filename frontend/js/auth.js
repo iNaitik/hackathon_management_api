@@ -115,6 +115,26 @@ export async function registerUser() {
     }
 
     try {
+        const normalizedName = (name || "").trim();
+        const passwordLength = Array.from(password || "").length;
+        const passwordBytes = new TextEncoder().encode(password || "").length;
+        if (Array.from(normalizedName).length < 2 || Array.from(normalizedName).length > 100) {
+            setFormStatus(status, "Name must contain between 2 and 100 characters.");
+            return;
+        }
+        if (!(password || "").trim()) {
+            setFormStatus(status, "Password cannot contain only spaces.");
+            return;
+        }
+        if (passwordLength < 8) {
+            setFormStatus(status, "Password must contain at least 8 characters.");
+            return;
+        }
+        if (passwordBytes > 72) {
+            setFormStatus(status, "Password cannot exceed 72 UTF-8 bytes.");
+            return;
+        }
+
         const response = await fetch(`${BASE_URL}/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -122,7 +142,7 @@ export async function registerUser() {
         });
         const data = await response.json().catch(() => ({}));
 
-        if (!response.ok) {
+        if (response.status !== 201) {
             setFormStatus(status, getErrorDetail(data, response.status, "Registration failed."));
             return;
         }

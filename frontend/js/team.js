@@ -1,5 +1,7 @@
 import { authorizedFetch, getErrorDetail, requireAuth } from "./auth.js";
 
+const INVITE_CODE_PATTERN = /^[A-Z0-9]{4}$/;
+
 function formatDate(value) {
     if (!value) return "Not specified";
     const date = new Date(`${value}T00:00:00`);
@@ -44,6 +46,26 @@ function userFacingError(error, fallback) {
         return "Unable to connect to the server. Please try again.";
     }
     return error?.message || fallback;
+}
+
+function getTeamFormationState(hackathon) {
+    if (hackathon.leaderboard_published) {
+        return { allowed: false, message: "Team creation and joining are closed because the leaderboard has been published." };
+    }
+    if (typeof hackathon.end_date !== "string") {
+        return { allowed: false, message: "Team creation and joining are unavailable because the hackathon end date could not be verified." };
+    }
+
+    const endDate = new Date(`${hackathon.end_date}T00:00:00`);
+    if (Number.isNaN(endDate.getTime())) {
+        return { allowed: false, message: "Team creation and joining are unavailable because the hackathon end date could not be verified." };
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (today > endDate) {
+        return { allowed: false, message: "Team creation and joining are closed because the hackathon has ended." };
+    }
+    return { allowed: true, message: "" };
 }
 
 export async function initializeTeamPage() {
@@ -120,7 +142,7 @@ async function renderMyTeam(hackathon, team, content) {
     let submission = null;
     let submissionError = null;
     try {
-        const response = await authorizedFetch(`/teams/${team.id}/submission`);
+        const response = await authorizedFetch(`/teams/${encodeURIComponent(team.id)}/submission`);
         submission = await readJsonResponse(response, "Could not load the project submission.");
     } catch (error) {
         submissionError = error;
@@ -152,6 +174,52 @@ async function renderMyTeam(hackathon, team, content) {
     });
     card.append(facts);
 
+    if (typeof team.invite_code === "string" && INVITE_CODE_PATTERN.test(team.invite_code)) {
+        const invitePanel = document.createElement("section");
+        invitePanel.className = "invite-code-panel";
+        const inviteHeading = document.createElement("h3");
+        inviteHeading.textContent = "Your invitation code";
+        const instruction = document.createElement("p");
+        instruction.textContent = "Share this code privately with the teammates you want to invite.";
+        const code = document.createElement("code");
+        code.className = "invite-code";
+        code.textContent = team.invite_code;
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "secondary-button";
+        copyButton.textContent = "Copy Code";
+        const copyStatus = document.createElement("p");
+        copyStatus.className = "team-form-status";
+        copyStatus.setAttribute("role", "status");
+
+        copyButton.addEventListener("click", async () => {
+            if (!navigator.clipboard?.writeText) {
+                copyStatus.textContent = "Clipboard access is unavailable. Select and copy the code manually.";
+                copyStatus.className = "team-form-status error";
+                return;
+            }
+            copyButton.disabled = true;
+            try {
+                await navigator.clipboard.writeText(team.invite_code);
+                copyStatus.textContent = "Invitation code copied.";
+                copyStatus.className = "team-form-status success";
+            } catch {
+                copyStatus.textContent = "Could not copy the code. Select and copy it manually.";
+                copyStatus.className = "team-form-status error";
+            } finally {
+                copyButton.disabled = false;
+            }
+        });
+
+        invitePanel.append(inviteHeading, instruction, code, copyButton, copyStatus);
+        card.append(invitePanel);
+    } else {
+        const privacyNote = document.createElement("p");
+        privacyNote.className = "invite-code-note";
+        privacyNote.textContent = "Only the team creator can access the invitation code.";
+        card.append(privacyNote);
+    }
+
     const link = document.createElement("a");
     link.className = "primary-button";
     link.href = `./submission.html?id=${encodeURIComponent(hackathon.id)}&team=${encodeURIComponent(team.id)}`;
@@ -167,7 +235,8 @@ async function renderMyTeam(hackathon, team, content) {
 
 async function renderTeamSelection(hackathon, hackathonId, content) {
     let mutationInProgress = false;
-    let joinControls = [];
+    const formation = getTeamFormationState(hackathon);
+    const joinControls = [];
     const createCardElement = document.createElement("div");
     const createHeading = document.createElement("h2");
     createHeading.textContent = "Create a team";
@@ -182,18 +251,26 @@ async function renderTeamSelection(hackathon, hackathonId, content) {
     input.id = "teamName";
     input.name = "name";
     input.required = true;
+    input.minLength = 2;
     input.maxLength = 100;
     input.autocomplete = "off";
     const button = document.createElement("button");
     button.type = "submit";
     button.className = "primary-button";
     button.textContent = "Create team";
-    button.disabled = true;
+    button.disabled = !formation.allowed;
     const formStatus = document.createElement("p");
     formStatus.className = "team-form-status";
     formStatus.setAttribute("role", "status");
     form.append(label, input, button, formStatus);
     createCardElement.append(createHeading, form);
+
+    if (!formation.allowed) {
+        const lifecycle = document.createElement("p");
+        lifecycle.className = "team-form-status";
+        lifecycle.textContent = formation.message;
+        createCardElement.append(lifecycle);
+    }
 
     const creationCard = createCard("", createCardElement);
     creationCard.classList.add("create-team-card");
@@ -201,18 +278,20 @@ async function renderTeamSelection(hackathon, hackathonId, content) {
 
     const setMutationState = busy => {
         mutationInProgress = busy;
-        button.disabled = busy;
-        joinControls.forEach(({ control, full }) => {
-            control.disabled = busy || full;
+        button.disabled = busy || !formation.allowed;
+        joinControls.forEach(({ control, full, submit, cancel }) => {
+            control.disabled = busy || full || !formation.allowed;
+            if (submit) submit.disabled = busy || !formation.allowed;
+            if (cancel) cancel.disabled = busy;
         });
     };
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
-        if (mutationInProgress) return;
+        if (mutationInProgress || !formation.allowed) return;
         const teamName = input.value.trim();
-        if (!teamName) {
-            formStatus.textContent = "Enter a team name.";
+        if (teamName.length < 2 || teamName.length > 100) {
+            formStatus.textContent = "Team name must contain between 2 and 100 characters.";
             formStatus.className = "team-form-status error";
             return;
         }
@@ -227,10 +306,15 @@ async function renderTeamSelection(hackathon, hackathonId, content) {
                 body: JSON.stringify({ name: teamName, hackathon_id: Number(hackathonId) })
             });
             const createdTeam = await readJsonResponse(response, "Team could not be created.");
-            if (!createdTeam || !Number.isInteger(createdTeam.id)) {
-                throw new Error("The server returned invalid team information.");
+            if (!createdTeam || !Number.isInteger(createdTeam.id)
+                || !Number.isInteger(createdTeam.created_by)
+                || typeof createdTeam.invite_code !== "string"
+                || !INVITE_CODE_PATTERN.test(createdTeam.invite_code)) {
+                throw new Error("The team was created, but the server did not return a valid invitation code.");
             }
-            await loadTeamState(hackathonId);
+            content.replaceChildren();
+            setStatus("");
+            await renderMyTeam(hackathon, createdTeam, content);
         } catch (error) {
             formStatus.textContent = userFacingError(error, "Team could not be created.");
             formStatus.className = "team-form-status error";
@@ -263,8 +347,7 @@ async function renderTeamSelection(hackathon, hackathonId, content) {
             empty.className = "empty-state";
             empty.textContent = "No teams have been created yet.";
             teamsCard.append(empty);
-            button.disabled = false;
-            setStatus("");
+            setStatus(formation.message);
             return;
         }
 
@@ -278,36 +361,108 @@ async function renderTeamSelection(hackathon, hackathonId, content) {
             const capacity = document.createElement("p");
             const full = team.capacity >= hackathon.team_size;
             capacity.textContent = `${team.capacity} / ${hackathon.team_size} members${full ? " - Full" : ""}`;
-            const join = document.createElement("button");
-            join.type = "button";
-            join.className = "secondary-button";
-            join.textContent = full ? "Team full" : "Join team";
-            join.disabled = full;
-            joinControls.push({ control: join, full });
 
-            join.addEventListener("click", async () => {
-                if (mutationInProgress || join.disabled) return;
+            const joinButton = document.createElement("button");
+            joinButton.type = "button";
+            joinButton.className = "secondary-button";
+            joinButton.textContent = full ? "Team full" : "Join team";
+            joinButton.disabled = full || !formation.allowed;
+
+            const joinForm = document.createElement("form");
+            joinForm.className = "team-form invite-form";
+            joinForm.hidden = true;
+            const joinHeading = document.createElement("h4");
+            joinHeading.textContent = `Join ${team.name}`;
+            const inviteLabel = document.createElement("label");
+            inviteLabel.textContent = "Four-character invitation code";
+            const inviteInput = document.createElement("input");
+            inviteInput.name = "invite_code";
+            inviteInput.type = "text";
+            inviteInput.required = true;
+            inviteInput.minLength = 4;
+            inviteInput.maxLength = 4;
+            inviteInput.pattern = "[A-Z0-9]{4}";
+            inviteInput.autocomplete = "off";
+            inviteInput.autocapitalize = "characters";
+            inviteInput.spellcheck = false;
+            const joinStatus = document.createElement("p");
+            joinStatus.className = "team-form-status";
+            joinStatus.setAttribute("role", "status");
+            const actions = document.createElement("div");
+            actions.className = "invite-form-actions";
+            const submit = document.createElement("button");
+            submit.type = "submit";
+            submit.className = "primary-button";
+            submit.textContent = "Join";
+            const cancel = document.createElement("button");
+            cancel.type = "button";
+            cancel.className = "secondary-button";
+            cancel.textContent = "Cancel";
+            actions.append(submit, cancel);
+            inviteLabel.htmlFor = `inviteCode-${team.id}`;
+            inviteInput.id = `inviteCode-${team.id}`;
+            joinForm.append(joinHeading, inviteLabel, inviteInput, actions, joinStatus);
+
+            joinControls.push({ control: joinButton, full, submit, cancel });
+            joinButton.addEventListener("click", () => {
+                if (mutationInProgress || !formation.allowed || full) return;
+                joinButton.hidden = true;
+                joinForm.hidden = false;
+                inviteInput.focus();
+            });
+            inviteInput.addEventListener("input", () => {
+                const start = inviteInput.selectionStart;
+                const end = inviteInput.selectionEnd;
+                inviteInput.value = inviteInput.value.toUpperCase();
+                if (start !== null && end !== null) inviteInput.setSelectionRange(start, end);
+            });
+            cancel.addEventListener("click", () => {
+                if (mutationInProgress) return;
+                inviteInput.value = "";
+                joinStatus.textContent = "";
+                joinStatus.className = "team-form-status";
+                joinForm.hidden = true;
+                joinButton.hidden = false;
+            });
+            joinForm.addEventListener("submit", async event => {
+                event.preventDefault();
+                if (mutationInProgress || !formation.allowed) return;
+                const inviteCode = inviteInput.value.trim().toUpperCase();
+                inviteInput.value = inviteCode;
+                if (!INVITE_CODE_PATTERN.test(inviteCode)) {
+                    joinStatus.textContent = "Enter exactly four uppercase letters or numbers.";
+                    joinStatus.className = "team-form-status error";
+                    return;
+                }
+
                 setMutationState(true);
-                join.textContent = "Joining...";
+                submit.textContent = "Joining...";
+                joinStatus.textContent = "";
                 try {
-                    const joinResponse = await authorizedFetch(`/teams/${team.id}/join`, { method: "POST" });
+                    const joinResponse = await authorizedFetch(
+                        `/teams/${encodeURIComponent(team.id)}/join`,
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ invite_code: inviteCode })
+                        }
+                    );
                     await readJsonResponse(joinResponse, "Could not join the team.");
                     await loadTeamState(hackathonId);
                 } catch (error) {
-                    setStatus(userFacingError(error, "Could not join the team."), true);
+                    joinStatus.textContent = userFacingError(error, "Could not join the team.");
+                    joinStatus.className = "team-form-status error";
                     setMutationState(false);
-                    join.textContent = full ? "Team full" : "Join team";
+                    submit.textContent = "Join";
                 }
             });
 
-            item.append(name, capacity, join);
+            item.append(name, capacity, joinButton, joinForm);
             list.append(item);
         });
         teamsCard.append(list);
-        button.disabled = false;
-        setStatus("");
+        setStatus(formation.message);
     } catch (error) {
-        button.disabled = false;
         setStatus(userFacingError(error, "Could not load available teams."), true);
     }
 }

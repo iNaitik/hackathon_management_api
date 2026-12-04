@@ -1,8 +1,9 @@
 from datetime import date, timedelta
+import re
 
 
 def test_registered_participant_creates_team_as_first_member(
-    client, organizer, participant, hackathon_factory
+    client, organizer, participant, second_participant, hackathon_factory
 ):
     hackathon = hackathon_factory(organizer["headers"], team_size=2)
     registration = client.post(
@@ -10,30 +11,60 @@ def test_registered_participant_creates_team_as_first_member(
         headers=participant["headers"],
     )
     assert registration.status_code == 201, registration.text
+    no_team = client.get(
+        f"/hackathons/{hackathon['id']}/my-team",
+        headers=participant["headers"],
+    )
+    assert no_team.status_code == 200, no_team.text
+    assert no_team.json() is None
     created = client.post(
         "/teams",
         headers=participant["headers"],
         json={"name": "First Team", "hackathon_id": hackathon["id"]},
     )
     assert created.status_code == 201, created.text
+    invitation_code = created.json()["invite_code"]
+    assert re.fullmatch(r"[A-Z0-9]{4}", invitation_code)
+    assert created.json()["created_by"] == participant["user"]["id"]
     team_id = created.json()["id"]
+
+    own_team = client.get(
+        f"/hackathons/{hackathon['id']}/my-team",
+        headers=participant["headers"],
+    )
+    assert own_team.status_code == 200, own_team.text
+    assert own_team.json()["id"] == team_id
+
+    second_registration = client.post(
+        f"/hackathons/{hackathon['id']}/register",
+        headers=second_participant["headers"],
+    )
+    assert second_registration.status_code == 201, second_registration.text
+    another_team = client.post(
+        "/teams",
+        headers=second_participant["headers"],
+        json={"name": "Second Team", "hackathon_id": hackathon["id"]},
+    )
+    assert another_team.status_code == 201, another_team.text
+    another_code = another_team.json()["invite_code"]
+    assert re.fullmatch(r"[A-Z0-9]{4}", another_code)
+    assert another_team.json()["created_by"] == second_participant["user"]["id"]
+    assert another_code != invitation_code
 
     teams = client.get(
         f"/hackathons/{hackathon['id']}/teams",
         headers=participant["headers"],
     )
-    own_team = client.get(
-        f"/hackathons/{hackathon['id']}/my-team",
-        headers=participant["headers"],
-    )
+    assert own_team.json().get("invite_code") == invitation_code, own_team.text
+    assert own_team.json().get("created_by") == participant["user"]["id"], own_team.text
     assert teams.status_code == 200, teams.text
     assert next(team for team in teams.json() if team["id"] == team_id)["capacity"] == 1
-    assert own_team.status_code == 200, own_team.text
-    assert own_team.json()["id"] == team_id
+    assert all("invite_code" not in team for team in teams.json())
 
 
 def test_second_participant_joins_and_team_capacity_is_enforced(
-    client, organizer, participant, second_participant, hackathon_factory
+    client, organizer, participant, second_participant, create_user,
+    hackathon_factory
 ):
     hackathon = hackathon_factory(organizer["headers"], team_size=2)
     for user in (participant, second_participant):
@@ -49,10 +80,41 @@ def test_second_participant_joins_and_team_capacity_is_enforced(
     )
     assert team.status_code == 201, team.text
     team_id = team.json()["id"]
+    invite_code = team.json()["invite_code"]
+    assert re.fullmatch(r"[A-Z0-9]{4}", invite_code)
+    assert team.json()["created_by"] == participant["user"]["id"]
+
+    missing_code = client.post(
+        f"/teams/{team_id}/join",
+        headers=second_participant["headers"],
+        json={},
+    )
+    invalid_code = client.post(
+        f"/teams/{team_id}/join",
+        headers=second_participant["headers"],
+        json={"invite_code": "bad!"},
+    )
+    wrong_code = "ZZZZ" if invite_code != "ZZZZ" else "XXXX"
+    incorrect = client.post(
+        f"/teams/{team_id}/join",
+        headers=second_participant["headers"],
+        json={"invite_code": wrong_code},
+    )
+    assert missing_code.status_code == 422, missing_code.text
+    assert invalid_code.status_code == 422, invalid_code.text
+    assert incorrect.status_code == 403, incorrect.text
+    assert incorrect.json()["detail"] == "Invalid invitation code"
+    owner_before_join = client.get(
+        f"/hackathons/{hackathon['id']}/my-team",
+        headers=participant["headers"],
+    )
+    assert owner_before_join.status_code == 200, owner_before_join.text
+    assert owner_before_join.json()["capacity"] == 1
 
     joined = client.post(
         f"/teams/{team_id}/join",
         headers=second_participant["headers"],
+        json={"invite_code": f" {invite_code.lower()} "},
     )
     assert joined.status_code == 200, joined.text
     teams = client.get(
@@ -60,13 +122,38 @@ def test_second_participant_joins_and_team_capacity_is_enforced(
         headers=participant["headers"],
     )
     assert next(item for item in teams.json() if item["id"] == team_id)["capacity"] == 2
-
-    third = second_participant["user"]["id"]
+    third_participant = create_user("third-team-member@example.com")
+    third_registration = client.post(
+        f"/hackathons/{hackathon['id']}/register",
+        headers=third_participant["headers"],
+    )
+    assert third_registration.status_code == 201, third_registration.text
     extra = client.post(
         f"/teams/{team_id}/join",
-        headers=second_participant["headers"],
+        headers=third_participant["headers"],
+        json={"invite_code": invite_code},
     )
     assert extra.status_code == 400, extra.text
+    capacity_after_rejection = client.get(
+        f"/hackathons/{hackathon['id']}/my-team",
+        headers=participant["headers"],
+    )
+    assert capacity_after_rejection.status_code == 200, capacity_after_rejection.text
+    assert capacity_after_rejection.json()["capacity"] == 2
+    member_team = client.get(
+        f"/hackathons/{hackathon['id']}/my-team",
+        headers=second_participant["headers"],
+    )
+    assert member_team.status_code == 200, member_team.text
+    team_list = client.get(
+        f"/hackathons/{hackathon['id']}/teams",
+        headers=participant["headers"],
+    )
+    assert member_team.json().get("invite_code") is None, member_team.text
+    assert "invite_code" in member_team.json(), member_team.text
+    assert member_team.json().get("created_by") == participant["user"]["id"], member_team.text
+    assert team_list.status_code == 200, team_list.text
+    assert all("invite_code" not in item for item in team_list.json())
 
 
 def test_unregistered_and_duplicate_team_participation_are_rejected(
@@ -94,6 +181,7 @@ def test_unregistered_and_duplicate_team_participation_are_rejected(
     unregistered_join = client.post(
         f"/teams/{first_team.json()['id']}/join",
         headers=second_participant["headers"],
+        json={"invite_code": first_team.json()["invite_code"]},
     )
     duplicate_create = client.post(
         "/teams",
@@ -183,6 +271,7 @@ def test_team_creation_and_joining_stop_after_completion_or_publication(
     published_join = client.post(
         f"/teams/{existing_team.json()['id']}/join",
         headers=second_participant["headers"],
+        json={"invite_code": existing_team.json()["invite_code"]},
     )
     visible = client.get(
         f"/hackathons/{published['id']}/teams",
@@ -232,6 +321,7 @@ def test_undersized_team_cannot_submit_until_full(
     joined = client.post(
         f"/teams/{team.json()['id']}/join",
         headers=second_participant["headers"],
+        json={"invite_code": team.json()["invite_code"]},
     )
     assert joined.status_code == 200, joined.text
     complete = client.post(

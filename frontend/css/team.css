@@ -75,9 +75,57 @@
     font-weight: 700;
 }
 
+.invite-code-panel {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    margin: 0 0 22px;
+    padding: 18px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+}
+
+.invite-code-panel h3,
+.invite-code-panel p {
+    margin: 0;
+}
+
+.invite-code-panel p,
+.invite-code-note {
+    color: var(--muted);
+}
+
+.invite-code {
+    color: var(--primary-dark);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+
 .team-form {
     display: grid;
     gap: 12px;
+}
+
+.team-form[hidden] {
+    display: none;
+}
+
+.team-form h4 {
+    margin: 0;
+}
+
+.invite-form {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding-top: 12px;
+}
+
+.invite-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .team-form label {
@@ -115,7 +163,7 @@
     opacity: 0.55;
 }
 
-.team-form button,
+.team-form > button,
 .team-form-status {
     justify-self: start;
 }
@@ -168,6 +216,14 @@
     }
 
     .team-list-item button {
+        width: 100%;
+    }
+
+    .invite-form-actions {
+        flex-direction: column;
+    }
+
+    .invite-form-actions button {
         width: 100%;
     }
 }

@@ -1,14 +1,35 @@
+# Python cache
 __pycache__/
+*.py[cod]
 
+# Virtual environment
 .venv/
 
-.gitignore
-
+# Environment and sensitive files
 .env
+.env.*
+pass.txt
 
+# Git
+.git/
+.gitignore
+.github/
+
+# Testing
 .pytest_cache/
 .mypy_cache/
+.coverage
+htmlcov/
+tests/
 
+# Editor settings
+.vscode/
 
+# Documentation
+README.md
+improve.md
+
+# Docker configuration
 Dockerfile
 docker-compose.yml
+.dockerignore
