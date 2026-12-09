@@ -60,6 +60,14 @@ The application is deployed on AWS EC2 through an automated GitHub Actions CI/CD
 > [!NOTE]
 > The hosted demo currently uses HTTP. Use fictional account details and a disposable password, or run the application locally.
 
+
+### 🌐 Live Application
+
+**Live Demo:** [http://16.170.252.54/](http://16.170.252.54/)
+
+**Swagger API:** [http://16.170.252.54/api/docs](http://16.170.252.54/api/docs)
+
+
 ## 📸 Application Preview
 
 <div align="center">
